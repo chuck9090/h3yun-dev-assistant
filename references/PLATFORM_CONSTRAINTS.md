@@ -66,6 +66,54 @@
 
 ## 自定义接口与 OpenAPI
 
+### 自定义接口（RestApiController）定义
+
+依据官方文档《纯净代码示例》中的「自定义接口」写法（https://h3yunpro.github.io/docs/pure-example/ ），标准结构如下：
+
+```csharp
+public class MyApiController : H3.SmartForm.RestApiController
+{
+    public MyApiController(H3.SmartForm.RestApiRequest request) : base(request) { }
+
+    protected override void OnInvoke(string actionName, H3.SmartForm.RestApiResponse response)
+    {
+        try
+        {
+            if (actionName == "Test")
+            {
+                string stringValue = this.Request.GetValue<string>("para1", "defaultValue");
+                int intValue = this.Request.GetValue<int>("para2", 0);
+
+                response.ReturnData["stringValue"] = stringValue;
+                response.ReturnData["merge"] = stringValue + intValue;
+            }
+        }
+        catch (Exception ex)
+        {
+            response.Errors.Add(ex.ToString());
+        }
+    }
+}
+```
+
+硬性要求：
+
+- 类继承 `H3.SmartForm.RestApiController`，**必须显式定义接收 `H3.SmartForm.RestApiRequest` 的构造函数并传给 base**（`public MyApiController(H3.SmartForm.RestApiRequest request) : base(request) { }`），缺少构造函数平台无法实例化。
+- 必须重写 `protected override void OnInvoke(string actionName, H3.SmartForm.RestApiResponse response)`。
+- `actionName` 就是调用方请求体里的 **`ActionName`**，第三方用它分发业务分支，不需要额外的 `Action` 参数。
+- 自定义参数不出现在方法签名中，统一用 `this.Request.GetValue<T>("参数名", 默认值)` 读取，类型和默认值必须显式给出。
+- `RestApiResponse.ReturnData` **只读**（平台已初始化），禁止 `response.ReturnData = new Dictionary<...>()`；按官方写法用索引器写入 `response.ReturnData["键名"] = 值;`。
+- 交付前必须检索 `OnInvoke` 内是否出现 `response.ReturnData = `（等号赋值）：只要出现就说明照抄了 `OnSubmit` 的写法，编译必定失败，必须改为索引器写入；`OnSubmit` 的 `SubmitSmartFormResponse.ReturnData` 才需要先 `new Dictionary<string, object>()`。
+- `RestApiResponse` **没有 `Result` 属性**，不要写 `response.Result`。
+- 错误信息统一 `response.Errors.Add(...)`；官方示例在 `OnInvoke` 整体包 `try/catch`，把 `ex.ToString()` 写入 `Errors`。
+- 业务实现建议抽到单独的 Helper 类（官方示例继承 `H3.SmartForm.Timer` 以复用平台 JSON 序列化 API），因为 `RestApiController` 实例无法在其他代码中被调用和调试。
+- 调用侧认证方式是 **`EngineCode` + `EngineSecret` 两个请求头**；`Authorization: Bearer` 只用于浏览器端的 `h3_token`，OpenAPI 不用。
+- 调用体形如：
+
+  ```json
+  { "ActionName": "业务动作名", "AppCode": "应用编码", "Controller": "类名", "para1": "值", "para2": 1 }
+  ```
+
 ### 请求时长和调用频率
 
 平台要求或既有约定：
