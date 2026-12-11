@@ -39,6 +39,7 @@
 `SKILL.md` 位于仓库根目录,规则文档统一放在 `references/` 子目录中,其余文件用于项目说明和打包维护。仓库目录名 `h3yun-dev-assistant` 与 `SKILL.md` 的 `name` 保持一致,符合 Agent Skills 规范。
 
 - `SKILL.md`: 技能主说明文件
+- `AGENTS.md`: 项目级协作规范（结构同步约定、客户信息脱敏、提交前隐私检查）
 - `references/BACKEND_GUIDELINES.md`: 后端 C# 规则
 - `references/FRONTEND_GUIDELINES.md`: 前端 ES5 规则
 - `references/POST_GUIDELINES.md`: 表单与列表 Post 规则
