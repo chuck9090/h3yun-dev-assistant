@@ -33,7 +33,7 @@ description: 氚云、H3Yun、H3、SmartForm、BizObject、OnLoad、OnSubmit、�
 - 每个 SQL 外部输入条件均使用参数化查询；不存在 SQL 拼接输入值。
 - SQL 限制返回行数时使用 `LIMIT n`，未使用 SQL Server 的 `TOP` 语法（氚云 `QueryTable` 不支持 `TOP`）。
 - 新增 C# 代码符合 .NET Framework 4.6.2，新增前端代码符合 ES5。
-- 前端给主表控件赋值时，赋值代码旁有「请在流程设计或表单设置-字段权限中打开 XX 控件可写，否则提交后赋值不会入库」的中文注释，且回复最后有同样的独立提醒；只读控件上的前端赋值提交后不会写入数据库（氚云平台缺陷），子表整行或子表内控件赋值不受影响。
+- 前端给主表控件赋值时，赋值代码旁有「请在流程设计或表单设置-字段权限中打开 XX 控件可写，否则提交后赋值不会入库」的中文注释，且回复最后有同样的独立提醒；只有「字段权限」配置成只读才会导致提交不入库（氚云平台缺陷），代码 `SetReadonly(true)` 只改界面、不影响入库，子表整行或子表内控件赋值不受影响。
 - 新增或修改的自定义类只定义带默认值的字段（对象类型字段可默认为 null），不存在 `{ get; set; }` 自动属性。
 - 新增 `PostForm`、`ListView.Post` 或自定义 Post 的请求名称、前后端 `actionName` 判断和响应结构完全一致。
 - 仅对**在表单后端 `OnLoad` 中通过 `response.Actions.Add(...)` 动态添加的表头按钮**：在 `OnSubmit` 的 `if(actionName == 按钮编码)` 分支业务成功路径内设置了 `response.ClosePage = true`、`response.Refresh = true`、`response.Message`，保证点击后关闭表单并提示成功；失败路径只写 `response.Errors`、不关闭表单。平台「表单设置-功能按钮」或流程节点操作权限中配置的按钮由平台自行处理，不需要这 3 行。
